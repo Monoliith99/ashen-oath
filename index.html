@@ -111,7 +111,7 @@ nav{display:flex;flex-wrap:wrap;gap:.625rem}
 /* settings */
 .panel.settings{width:min(68rem,100%);gap:1rem}.settings header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem 1.5rem}.settings .tabs{display:flex;gap:.375rem}#menu .settings .tabs .cur:not(:focus){background:#4a3618;color:var(--lit);box-shadow:inset 0 0 0 .125rem #c9994a}
 .opts button small{display:block;font-size:1.125rem;line-height:1.05;color:var(--dim)}.opts button:focus small{color:inherit}.settings .opts{align-content:start;min-height:25rem}
-.lay{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:.5rem 1rem;align-items:center}#menu .lay button{padding:.25rem .875rem .375rem;font-size:1.375rem;line-height:1.05}.lay small{display:block;font-size:1.0625rem;color:var(--dim)}.lay button:focus small{color:inherit}#menu .lay .cur:not(:focus){box-shadow:inset 0 0 0 .125rem #c9994a;color:var(--lit)}.lay p{font-size:1.25rem;line-height:1.1}
+.lay{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:.5rem 1rem;align-items:center}#menu .lay button{padding:.25rem .875rem .375rem;font-size:1.375rem;line-height:1.05}.lay small{display:block;font-size:1.0625rem;color:var(--dim)}.lay button:focus small{color:inherit}#menu .lay .cur:not(:focus){box-shadow:inset 0 0 0 .125rem #c9994a;color:var(--lit)}.lay p{font-size:1.25rem;line-height:1.1}#menu .lay p button{display:inline-block;width:auto;min-height:0;padding:0 .5rem .1875rem;margin-right:.25rem;font-size:1.1875rem;line-height:1.1}
 .binds{columns:3;column-gap:1.75rem;border-top:.125rem solid #3a3230;padding-top:.625rem}.binds section{break-inside:avoid;display:grid;gap:.25rem;padding-bottom:.75rem}.binds h3{font-size:1.375rem;line-height:1.1}.bd{display:grid;grid-template-columns:minmax(0,1fr) 4.5rem 4.5rem;gap:.375rem;align-items:center;font-size:1.25rem;line-height:1}
 #menu .bd button{min-height:1.9375rem;padding:0 .25rem .125rem;font-size:1.25rem;text-align:center;background:var(--ink);color:var(--k);box-shadow:0 .1875rem 0 #a3917c;white-space:nowrap;overflow:hidden}#menu .bd .none{background:var(--p0);color:var(--dim);box-shadow:inset 0 0 0 .125rem #3a3230}#menu .bd button:focus{background:#c9994a;color:var(--k)}#menu .bd .ask{background:#c4242a!important;color:#fff!important;box-shadow:0 0 0 .1875rem #ffe08a!important}
 #fps{position:absolute;left:50%;top:.25rem;transform:translateX(-50%);font-size:1.125rem;color:var(--bone);text-shadow:.0625rem .0625rem var(--k)}#fps[hidden]{display:none}
@@ -996,7 +996,7 @@ function foeFrame(f) {
   const hum = HUM.has(f.kind), o = hum ? humPose({}, f.kind, an, u) : null, dieT = an === 'die' && !hum ? (FAUNA[f.kind][0] === 'quad' || FAUNA[f.kind][0] === 'bug' ? 1.3 * ease(clip01(u * 1.6)) : 0) : 0;
   const st = new Stage(p, W1 >> 1, fy, dir / 16 * TAU, { k: sc, lift: (o ? o.lift : 0) * sc, tumble: o ? o.tumble : dieT * (FAUNA[f.kind]?.[0] === 'bug' ? 2.1 : -.3) }), x = { ph: loop ? u * TAU : u * 3, speed: an === 'move' ? .6 : an === 'dash' ? .9 : 0 };
   if (hum) { let L = LOOK[f.kind]; if (f.elite) L = { ...L, pads: R.gold, belt: ['#8a5a1a', '#f0b93a'], padTrim: '#fffbe0', cape: L.cape || ['#a83a34', '#7a2428', '#3a1018', '#f0b93a'] }; if (spawnKind(f) === 'archer') { L = { ...L, weapon: { ...L.weapon, pull: an === 'wind' ? ease(u) : 0 } }; } biped(st, o, L, x); } else BEAST[FAUNA[f.kind][0]](st, an, u, FAUNA[f.kind][1]);
-  st.paint().outline('#0f0a12'); if (an === 'die' && u > .4) dissolve(p, (u - .4) * 1.9); if (wh) whiten(p); GR = g; c = mkCanvas(W1, W1); c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(p.b.buffer.slice(0)), W1, W1), 0, 0); c.fy = fy; if (foeCache.size > 900) foeCache.delete(foeCache.keys().next().value); foeCache.set(key, c); return c;
+  st.paint().outline('#0f0a12'); if (an === 'die' && u > .4) dissolve(p, (u - .4) * 1.9); if (wh) whiten(p); GR = g; c = mkCanvas(W1, W1); c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(p.b.buffer.slice(0)), W1, W1), 0, 0); c.fy = fy; if (foeCache.size > 2000) foeCache.delete(foeCache.keys().next().value); foeCache.set(key, c); return c;
 }
 </script>
 <script>
@@ -3712,12 +3712,12 @@ const Tale = (() => {
   // ---- keys and taps ------------------------------------------------------------------------
   const DULL = /^(Shift|Control|Alt|AltGraph|Meta|Tab|CapsLock|F\d+|Audio.*|Media.*|Volume.*|Unidentified|ContextMenu|PrintScreen)$/;
   addEventListener('keydown', e => {
-    if (Keys.asking || e.ctrlKey || e.metaKey || e.altKey) return; const k = e.key.toLowerCase(), act = Keys.act(e), stop = () => { e.preventDefault(); e.stopImmediatePropagation(); };
-    if (run && mode === 'tale') { if (DULL.test(e.key)) { e.stopImmediatePropagation(); return; } stop(); if (e.repeat) return; Snd.init();
+    Keys.note(e); if (Keys.asking || Keys.foreign(e)) return; const k = e.key.toLowerCase(), act = Keys.act(e), stop = () => { e.preventDefault(); e.stopImmediatePropagation(); };
+    if (run && mode === 'tale') { if (DULL.test(e.key) && (!act || k === 'tab')) { e.stopImmediatePropagation(); return; } stop(); if (e.repeat) return; Snd.init();
       if (run.asking) { const l = [...ask.children], c = l.indexOf(document.activeElement); if (/^arrow(right|down)$/.test(k)) l[(c + 1) % 3].focus(); else if (/^arrow(left|up)$/.test(k)) l[(c + 2 + (c < 0)) % 3].focus(); else if ((k === 'enter' || k === ' ' || act === 'f') && c >= 0) choose(l[c].dataset.end); else if ('123'.includes(k)) l[k - 1].focus(); if (k.startsWith('arrow')) sfx('move'); return; }
       if (k === 'escape' || document.activeElement === skip && (k === 'enter' || k === ' ')) leave(); else press(); return; }
-    if (T1 && mode === 'talk') { if (DULL.test(e.key)) return; stop(); if (e.repeat) return; if (k === 'escape') part(); else if (['enter', ' ', 'arrowright', 'arrowdown'].includes(k) || ['f', 'q', 'arrowright', 'arrowdown'].includes(act)) reply(); return; }
-    if (e.repeat) return; if (act === 'j' && !/^(enter| |tab)$/.test(k)) { if (inBook()) { stop(); shut(); } else if (mode === 'play' && P && !P.dead || mode === 'menu' && !menu.querySelector('.shop')) { stop(); Snd.init(); book(recent); recent = null; } } else if (k === 'escape' && inBook()) { stop(); shut(); }
+    if (T1 && mode === 'talk') { if (DULL.test(e.key) && !['f', 'q'].includes(act)) return; stop(); if (e.repeat) return; if (k === 'escape') part(); else if (['enter', ' ', 'arrowright', 'arrowdown'].includes(k) || ['f', 'q', 'arrowright', 'arrowdown'].includes(act)) reply(); return; }
+    if (e.repeat) return; if (act === 'j' && !/^(enter| |tab|escape)$/.test(k)) { if (inBook()) { stop(); shut(); } else if (mode === 'play' && P && !P.dead || mode === 'menu' && !menu.querySelector('.shop')) { stop(); Snd.init(); book(recent); recent = null; } } else if (k === 'escape' && inBook()) { stop(); shut(); }
   }, true);
   box.addEventListener('click', e => { Snd.init(); const b = e.target.closest('button'); if (b === skip) leave(); else if (b) choose(b.dataset.end); else press(); });
   tbox.addEventListener('click', () => { Snd.init(); reply(); });
@@ -5826,6 +5826,8 @@ const shot = (x, y, a, spd, dmg, style, o = {}) => shots.push({ x, y, vx: Math.c
 // ---- the player ------------------------------------------------------------
 // who is behind a blow: a foe or a lord, never the vent or the burning ground itself
 const foeOf = from => { const f = from?.owner || from; return f && (f.boss || f.k?.ai) ? f : null; };
+// the short halt that gives a blow its weight. In a crowd one follows on the other: then they are kept so short that they do not add up
+let jolted = 0, joltAt = -9; const jolt = t => { if (clock - joltAt < .35 && clock !== joltAt) t = Math.min(t, .017); else joltAt = clock; jolted = Math.max(jolted, t); };
 function hurt(d, from, st) {
   if (P.roll && !P.roll.sure && P.roll.t < nerve() && from && !P.dead && mode === 'play') perfect(from); // he let it come this close on purpose
   if (P.iv > 0 || P.dead || mode !== 'play') return false; if (anyBoon('guard', d, from)) { P.iv = .5; sfx('block'); return true; }
@@ -5834,7 +5836,7 @@ function hurt(d, from, st) {
   if (d >= P.hp && rank('z8') && S.rage >= 100 && !P.zerk) { berserk(); return true; } if (d >= P.hp && rank('b4') && !P.stood) { P.stood = true; d = 0; P.hp = maxHp() * .3; P.iv = 2; sfx('level'); burst(P.x, P.y - 8, 60, 'holy', 130, 1); UI.toast('Last stand', 'You refuse to fall'); return true; }
   if (from) P.by = from; // for the epitaph (ui.js)
   if (d >= P.hp && anyBoon('fatal')) { P.iv = 1.2; sfx('level'); burst(P.x, P.y - 8, 40, 'star', 120, .9); return true; }
-  if (rank('k7')) putOut(2); P.hp -= d; P.iv = .5; P.ouch = rank('c7') ? .05 : .2; splat(P.x, P.y, 'blood'); P.flash = .15; sfx('hurt'); quake(4); hitstop = .05; burst(P.x, P.y - 8, 10, 'blood', 90, .5, 200); num(P.x, P.y - 20, d, '#ff6b5a');
+  if (rank('k7')) putOut(2); P.hp -= d; P.iv = .5; P.ouch = rank('c7') ? .05 : .2; splat(P.x, P.y, 'blood'); P.flash = .15; sfx('hurt'); quake(4); jolt(.05); burst(P.x, P.y - 8, 10, 'blood', 90, .5, 200); num(P.x, P.y - 20, d, '#ff6b5a');
   feed(12); if (from && !rank('c7') && !P.steed) { const a = angTo(from, P); P.kx = Math.cos(a) * 150; P.ky = Math.sin(a) * 150; }
   if (st) P.st[st] = st === 'chill' ? 1.8 : 4;
   if (P.hp <= 0) { die(); return true; }
@@ -5913,7 +5915,7 @@ function kill(f) {
   boon('kill', f); if (f.boss) return bossDown(f);
   if (f.thing) return thingFalls(f);
   f.dying = 0; f.kx *= 1.3; f.ky *= 1.3; corpses.push(f); if (corpses.length > 14) corpses.shift();
-  hitstop = Math.max(hitstop, f.elite ? .12 : .035); if (f.elite) quake(6); sfx('kill', f); cry(f, 3); burst(f.x, f.y - 6, 18, 'dust', 80, .6, 120); burst(f.x, f.y - 6, 8, 'soul', 40, .9, -80); S.kills++;
+  jolt(f.elite ? .12 : .035); if (f.elite) quake(6); sfx('kill', f); cry(f, 3); burst(f.x, f.y - 6, 18, 'dust', 80, .6, 120); burst(f.x, f.y - 6, 8, 'soul', 40, .9, -80); S.kills++;
   feed(6); if (rank('h8')) { P.mana = Math.min(maxMana(), P.mana + 8); P.hp = Math.min(maxHp(), P.hp + maxHp() * .02); } if (P.zerk > 0 && rank('z7')) P.zerk = Math.min(P.zerkMax, P.zerk + .5);
   if (!f.minion) spill(f.x, f.y, BOUNTY[f.tier] * rnd(.7, 1.4) * (f.elite ? 8 : f.gift ? 3 : 1) * (1 + S.ng * .5) * C.coin, f.elite ? 12 : 2 + (Math.random() * 3 | 0)); if (f.gift) giftDeath(f);
   if (!f.minion && Math.random() < (f.warden ? 1 : f.elite ? .6 : f.gift ? .3 : .01) * (rank('t6') && !f.elite && !f.gift ? 2 : 1)) dropRelic(rollRelic(RANK[f.tier], f.elite ? .25 : f.gift ? .12 : 0), f.x - 10, f.y + 4);
@@ -5992,12 +5994,8 @@ function rest(i) {
   S.last = i; P.stood = false; P.hp = maxHp(); P.flask = S.flaskMax; P.st = {}; P.mana = maxMana(); P.sc = {}; P.cd = { q: 0, w: 0, e: 0, r: 0, roll: 0 }; spawnFoes(); sfx('shrine'); burst(SHRINES[i].px, SHRINES[i].py - 10, 40, 'holy', 60, 1, -60); save(); mode = 'menu'; UI.shrine(i);
 }
 
-function updatePlayer() {
-  for (const k in P.cd) { const was = P.cd[k]; P.cd[k] = Math.max(0, was - DT); if (was > 0 && !P.cd[k] && CD[k]) { sfx('ready'); UI.ready(k); } }
-  if (P.want) { const w = P.want; P.want = null; if ((w.t -= DT) > 0) { use(w.k); if (P.want) P.want.t = w.t; } }
-  P.iv = Math.max(0, P.iv - DT); P.flash = Math.max(0, (P.flash || 0) - DT); P.ouch = Math.max(0, (P.ouch || 0) - DT); P.sip = Math.max(0, (P.sip || 0) - DT); P.stone = Math.max(0, (P.stone || 0) - DT); P.fury = Math.max(0, (P.fury || 0) - DT); updateMagic(); updateBlade(); updateOrbs(); hum(); updateGift(); updateCompany(); boon('tick');
-  for (const l of loot) { l.t += DT; if (l.t > .5 && Math.hypot(l.x - P.x, l.y - P.y) < 15) { if (l.rel) { l.off = true; giveRelic(l.rel); burst(l.x, l.y - 6, 20, 'holy', 60, .7, -50); continue; } if (l.use && S.uses[l.id] >= 6) { if (!l.told) { l.told = true; UI.toast(USES.find(u => u.id === l.id).name, 'Your belt is full'); } continue; } l.off = true; if (l.use) { giveUse(l.id); sfx('item'); UI.toast(USES.find(u => u.id === l.id).name, 'Added to your belt'); } else { S.drops = S.drops.filter(d => d.id !== l.id); give(l.id); save(); } burst(l.x, l.y - 6, 20, 'holy', 60, .7, -50); } } loot = loot.filter(l => !l.off);
-  for (const s in P.st) { P.st[s] -= DT; if (s !== 'chill') { P.poisonT += DT; if (P.poisonT > .5) { P.poisonT = 0; P.hp = Math.max(1, P.hp - maxHp() * .012); burst(P.x, P.y - 10, 3, s === 'burn' ? 'fire' : 'venom', 25, .5, -60); } } if (P.st[s] <= 0) delete P.st[s]; }
+// one step of walking, rolling, riding, leaping, or of being thrown back
+function stride() {
   const [ix, iy] = steer();
   const L = Math.hypot(ix, iy), i = at(P.x / T | 0, P.y / T | 0), bog = W.mat[i] === 16;
   P.moving = L > .2;
@@ -6011,6 +6009,14 @@ function updatePlayer() {
   else if (P.roll) { P.roll.t += DT; if (C.trail && (P.roll.t * 60 | 0) % 5 === 0) { const x = P.x, y = P.y; fx.push({ k: 'ember', x, y, r: 12, t: 0, life: 1.6, n: 0, tick() { if (this.t > this.n * .4) { this.n++; near(x, y - 4, 12, f => strike(f, power('q') * .5, 'w', 0, 0)); } } }); } if (rank('t7')) near(P.x, P.y - 5, 14, f => { if (!P.roll.hit.has(f)) { P.roll.hit.add(f); strike(f, power('q') * 1.4, 'shadow', P.roll.a, 60); } }); { const v = 215 * (P.roll.far || 1); move(P, Math.cos(P.roll.a) * v * DT, Math.sin(P.roll.a) * v * DT); } if (P.roll.t > .34) { const was = P.roll; P.roll = null; if (was.thrown) P.slack = .3; else boon('landed'); burst(P.x, P.y, 4, 'dust', 34, .35, 10); } }
   else if (P.moving && !(P.slack > 0)) { move(P, ix / L * sp * DT, iy / L * sp * DT); const was = P.anim * .5; P.anim += DT * sp / 11; if ((was | 0) !== (P.anim * .5 | 0)) { sfx('st_' + groundOf(W.mat[i])); if (Math.random() < .5) burst(P.x, P.y, 2, groundOf(W.mat[i]) === 'snow' ? 'steel' : 'dust', 14, .35, -10); } if (bog && Math.random() < .1) burst(P.x, P.y, 1, 'venom', 20, .4); }
   if (P.kx || P.ky) { move(P, P.kx * DT, P.ky * DT); P.kx *= .84; P.ky *= .84; if (Math.abs(P.kx) + Math.abs(P.ky) < 4) P.kx = P.ky = 0; }
+}
+function updatePlayer() {
+  for (const k in P.cd) { const was = P.cd[k]; P.cd[k] = Math.max(0, was - DT); if (was > 0 && !P.cd[k] && CD[k]) { sfx('ready'); UI.ready(k); } }
+  if (P.want) { const w = P.want; P.want = null; if ((w.t -= DT) > 0) { use(w.k); if (P.want) P.want.t = w.t; } }
+  P.iv = Math.max(0, P.iv - DT); P.flash = Math.max(0, (P.flash || 0) - DT); P.ouch = Math.max(0, (P.ouch || 0) - DT); P.sip = Math.max(0, (P.sip || 0) - DT); P.stone = Math.max(0, (P.stone || 0) - DT); P.fury = Math.max(0, (P.fury || 0) - DT); updateMagic(); updateBlade(); updateOrbs(); hum(); updateGift(); updateCompany(); boon('tick');
+  for (const l of loot) { l.t += DT; if (l.t > .5 && Math.hypot(l.x - P.x, l.y - P.y) < 15) { if (l.rel) { l.off = true; giveRelic(l.rel); burst(l.x, l.y - 6, 20, 'holy', 60, .7, -50); continue; } if (l.use && S.uses[l.id] >= 6) { if (!l.told) { l.told = true; UI.toast(USES.find(u => u.id === l.id).name, 'Your belt is full'); } continue; } l.off = true; if (l.use) { giveUse(l.id); sfx('item'); UI.toast(USES.find(u => u.id === l.id).name, 'Added to your belt'); } else { S.drops = S.drops.filter(d => d.id !== l.id); give(l.id); save(); } burst(l.x, l.y - 6, 20, 'holy', 60, .7, -50); } } loot = loot.filter(l => !l.off);
+  for (const s in P.st) { P.st[s] -= DT; if (s !== 'chill') { P.poisonT += DT; if (P.poisonT > .5) { P.poisonT = 0; P.hp = Math.max(1, P.hp - maxHp() * .012); burst(P.x, P.y - 10, 3, s === 'burn' ? 'fire' : 'venom', 25, .5, -60); } } if (P.st[s] <= 0) delete P.st[s]; }
+  stride();
   // Q: three cut combo, no cooldown
   if (P.swing) updateSwing();
   else if (keys.has('q') && !P.spin && !P.cast && !P.roll && !P.spell && !P.steed && !P.leap && !(P.slack > 0)) use('q');
@@ -6275,7 +6281,8 @@ function unwedge() {
 function update() {
   clock += DT; shake = Math.max(0, shake - DT * 22); flash = Math.max(0, flash - DT * 1.8);
   Tale.update();
-  if (hitstop > 0) { hitstop -= DT; return; }
+  if (hitstop > 0) { hitstop -= DT; follow(); return; } // the great blows hold everything
+  if (jolted > 0) { jolted -= DT; if (mode === 'play') { stride(); animKnight(); } follow(); return; } // the small ones only the sword and the foe: his feet and the eye go on
   if (mode === 'play') {
     S.time += DT; updatePlayer(); if (winT > 0 && !fight && (winT -= DT) <= 0) Tale.ending(() => { mode = 'win'; UI.win(); });
     const lag = lagging(); // the beat after a perfect roll: everyone else moves at a third of the pace
@@ -6290,6 +6297,10 @@ function update() {
   for (const p of parts) { p.t += DT; p.x += p.vx * DT; p.y += p.vy * DT; p.vy += p.g * DT; p.vx *= .97; } parts = parts.filter(p => p.t < p.life);
   for (const n of nums) n.t += DT; nums = nums.filter(n => n.t < .8);
   if (mode === 'play' || mode === 'dead') for (const f of fx) { f.t += DT; f.tick?.(); if (f.follow) { f.x = P.x; f.y = P.y; } if (f.t >= f.life) f.done?.(); } fx = fx.filter(f => f.t < f.life);
+  follow();
+}
+// the eye comes after him
+function follow() {
   if (P) { let tx = P.x, ty = P.y - 8; if (P.steed) { tx += Math.cos(P.steed.ang) * P.steed.v * .2; ty += Math.sin(P.steed.ang) * P.steed.v * .15; } if (fight && !fight.hidden) { tx = lerp(tx, fight.x, .3); ty = lerp(ty, fight.y - 60, .36); } cam.x += (tx - cam.x) * .12; cam.y += (ty - cam.y) * .12; }
 }
 </script>
@@ -6327,7 +6338,7 @@ function burstFire(x, y, d, r, again) {
 }
 const scorch = (f, d) => { f.dot = { t: 3, d: d * .1 * (rank('f6') ? 2 : 1), c: 'fire' }; };
 function fallMeteor(x, y, d, r, wait = .75) {
-  fx.push({ k: 'meteor', x, y, r, t: 0, life: wait, done() { boom(x, y, r * 1.2, 'fire', 13); sfx('boom'); hitstop = .06; if (!calm) flash = Math.max(flash, .2); fx.push({ k: 'crack', x, y, t: 0, life: 2.5, s: clock * 60 | 0 }); near(x, y - 4, r, f => { strike(f, d, 'fire', Math.atan2(f.y - y, f.x - x), 260); scorch(f, d * .5); }); fx.push({ k: 'ember', x, y, r: r * .6, t: 0, life: 3, n: 0, tick() { if (this.t > this.n * .5) { this.n++; near(x, y - 4, r * .7, f => strike(f, d * .04, 'fire', 0, 0)); } } }); } });
+  fx.push({ k: 'meteor', x, y, r, t: 0, life: wait, done() { boom(x, y, r * 1.2, 'fire', 13); sfx('boom'); jolt(.06); if (!calm) flash = Math.max(flash, .2); fx.push({ k: 'crack', x, y, t: 0, life: 2.5, s: clock * 60 | 0 }); near(x, y - 4, r, f => { strike(f, d, 'fire', Math.atan2(f.y - y, f.x - x), 260); scorch(f, d * .5); }); fx.push({ k: 'ember', x, y, r: r * .6, t: 0, life: 3, n: 0, tick() { if (this.t > this.n * .5) { this.n++; near(x, y - 4, r * .7, f => strike(f, d * .04, 'fire', 0, 0)); } } }); } });
 }
 // lightning: strikes one, then leaps to whoever stands near
 function strikeBolt(f, d, leaps, from) {
@@ -6451,7 +6462,7 @@ function cutLands(s) { // the moment the string's last cut goes live
 }
 function updateSwing() {
   const s = P.swing, q = s.q, w = C.w; s.t += DT; const k = s.t / s.dur, R = q.R * w.reach * (P.zerk > 0 ? 1.25 : 1); if (k >= q.on && !s.live) { s.live = 1; cutLands(s); }
-  if (s.live) near(P.x, P.y - 7, R + 6, f => { if (s.hit.has(f)) return; const o = f.segs ? [f, ...f.segs].reduce((a, b) => dist(b, P) < dist(a, P) ? b : a) : f; if (!edgeAt(s, o, k)) return; s.hit.add(f); strike(f, power('q') * q.m * w.dmg * s.mul, 'q', s.a, q.push * (q.push > 0 ? w.push || 1 : 1)); if (s.ans && rank('c3') && !f.boss && !f.dead) stagger(f, 1); hitstop = Math.max(hitstop, Math.min(.12, q.stop * clamp(w.dmg, .8, 1.5) * (s.ans ? 1.6 : s.c < 2 ? .7 : 1))); });
+  if (s.live) near(P.x, P.y - 7, R + 6, f => { if (s.hit.has(f)) return; const o = f.segs ? [f, ...f.segs].reduce((a, b) => dist(b, P) < dist(a, P) ? b : a) : f; if (!edgeAt(s, o, k)) return; s.hit.add(f); strike(f, power('q') * q.m * w.dmg * s.mul, 'q', s.a, q.push * (q.push > 0 ? w.push || 1 : 1)); if (s.ans && rank('c3') && !f.boss && !f.dead) stagger(f, 1); jolt(Math.min(.12, q.stop * clamp(w.dmg, .8, 1.5) * (s.ans ? 1.6 : s.c < 2 ? .7 : 1))); });
   if (s.t >= s.dur) { P.swing = null; P.lastSwing = clock; if (P.buffer || keys.has('q')) use('q'); }
 }
 
@@ -6481,7 +6492,7 @@ function updateLeap() {
   const l = P.leap; l.t += DT; move(P, Math.cos(l.a) * l.v * DT, Math.sin(l.a) * l.v * DT); if (l.t < l.dur) return; P.leap = null; P.slack = .16; P.lastSwing = clock; P.combo = 1;
   const x = P.x + Math.cos(l.a) * 14, y = P.y + Math.sin(l.a) * 12, r = 34 + 14 * l.pace, m = 2.1 * clamp(C.w.dmg, .9, 1.5) * (.7 + .5 * l.pace) * (1 + .25 * rank('y2')) * boonMul('leap'), Z = P.zerk > 0; let hit = 0;
   sfx('slam'); quake(6 + 4 * l.pace); wave(x, y, r * 1.2, Z ? 'dark' : 'dust', .4); crackStep(x, y, 15); burst(x, y, 30, 'dust', 150, .6, 160);
-  near(x, y - 6, r, f => { hit++; strike(f, power('q') * m, 'q', angTo(P, f), 230); }); if (hit) hitstop = .08; if (rank('y8') && hit) { P.bridge = 10; steedCd = 40; UI.toast('Burnt bridges', 'It will not wait for you'); }
+  near(x, y - 6, r, f => { hit++; strike(f, power('q') * m, 'q', angTo(P, f), 230); }); if (hit) jolt(.08); if (rank('y8') && hit) { P.bridge = 10; steedCd = 40; UI.toast('Burnt bridges', 'It will not wait for you'); }
   if (l.k !== 'q') use(l.k); else if (keys.has('q')) P.buffer = true;
 }
 
@@ -9191,7 +9202,7 @@ let thingTick, thingFalls;
   const standing = (b, what) => (b.things = (b.things || []).filter(f => !f.dead)).filter(f => !what || f.what === what);
   const clearThings = (b, what) => { for (const f of standing(b, what)) { f.dead = true; burst(f.x, f.y - 8, 14, 'dust', 80, .5, 80); } };
   thingTick = f => { f.flash = Math.max(0, f.flash - DT); f.seen = Math.max(0, f.seen - DT); f.ouch = Math.max(0, (f.ouch || 0) - DT); f.kx = f.ky = 0; f.bound = f.stun = 0; dot(f); if (f.dead) return; f.age += DT; if (f.arts.length > 1) f.art = f.arts[(f.age * (f.fps || 5) | 0) % f.arts.length]; if (fight?.kneel > 0) { f.age -= DT; return; } f.tick?.(f); if (f.age > f.life) { f.dead = true; burst(f.x, f.y - 8, 14, 'dust', 80, .5, 80); f.end?.(f); } };
-  thingFalls = f => { burst(f.x, f.y - 8, 26, f.k.bits, 130, .7, 160); burst(f.x, f.y - 8, 10, 'holy', 90, .4); hitstop = Math.max(hitstop, .05); quake(4); sfx({ stone: 'glass', wood: 'crumble', goo: 'splash', metal: 'eq_metal' }[f.k.mat] || 'crumble', f); feed(4); f.fall?.(f); };
+  thingFalls = f => { burst(f.x, f.y - 8, 26, f.k.bits, 130, .7, 160); burst(f.x, f.y - 8, 10, 'holy', 90, .4); jolt(.05); quake(4); sfx({ stone: 'glass', wood: 'crumble', goo: 'splash', metal: 'eq_metal' }[f.k.mat] || 'crumble', f); feed(4); f.fall?.(f); };
 
   // ---- the one who conducts -----------------------------------------------------------
   // a lord is { lines, moves: [[script, weight, {lo, hi, from, to, when, calm: not while somebody is hacking at him}]], shrug, gap, first, turned, open, far }
@@ -9627,26 +9638,59 @@ const Keys = (() => {
   // for those who walk with the left hand and strike with the mouse. What it leaves out keeps its usual key
   const WASD = { arrowup: ['w', 'arrowup'], arrowdown: ['s', 'arrowdown'], arrowleft: ['a', 'arrowleft'], arrowright: ['d', 'arrowright'], q: ['mouse0', 'q'], w: ['mouse2', 'v'], a: ['z', null], s: ['x', null], d: ['c', null], x: ['h', null] };
   const LAYOUT = { arrows: usual, wasd: () => ({ ...usual(), ...WASD }) };
-  const NAME = { arrowup: '↑', arrowdown: '↓', arrowleft: '←', arrowright: '→', space: 'Space', enter: 'Enter', tab: 'Tab', shift: 'Shift', backspace: 'Back', delete: 'Del', insert: 'Ins', home: 'Home', end: 'End', pageup: 'PgUp', pagedown: 'PgDn', mouse0: 'Click', mouse1: 'M-click', mouse2: 'R-click', escape: 'Esc', '-': '−' };
-  // keys that belong to the browser, the computer or the way out of a menu
-  const NEVER = /^(escape|control|alt|altgraph|meta|os|capslock|numlock|scrolllock|dead|process|unidentified|contextmenu|printscreen|f\d+|audio.*|media.*|volume.*|brightness.*|launch.*|browser.*|fn)$/;
+  const MAC = /Mac|iP(hone|ad|od)/.test(navigator.platform || ''), MODS = [['ctrlKey', 'control', 'Ctrl'], ['altKey', 'alt', MAC ? 'Option' : 'Alt'], ['metaKey', 'meta', MAC ? 'Cmd' : 'Win'], ['shiftKey', 'shift', 'Shift']];
+  const NAME = { arrowup: '↑', arrowdown: '↓', arrowleft: '←', arrowright: '→', space: 'Space', enter: 'Enter', tab: 'Tab', backspace: 'Back', delete: 'Del', insert: 'Ins', home: 'Home', end: 'End', pageup: 'PgUp', pagedown: 'PgDn', mouse0: 'Click', mouse1: 'M-click', mouse2: 'R-click', escape: 'Esc', '-': '−', capslock: 'Caps', numlock: 'NumLk', scrolllock: 'ScrLk', printscreen: 'PrtSc', contextmenu: 'Menu', fn: 'fn',
+    numpadadd: 'Num +', numpadsubtract: 'Num −', numpadmultiply: 'Num *', numpaddivide: 'Num /', numpaddecimal: 'Num ,', numpadcomma: 'Num ,', numpadequal: 'Num =', numpadenter: 'NumEnt', audiovolumeup: 'Vol +', audiovolumedown: 'Vol −', audiovolumemute: 'Mute', mediaplaypause: 'Play', mediatracknext: 'Next', mediatrackprevious: 'Prev', mediastop: 'Stop' };
+  for (const [, m, n] of MODS) { NAME[m] = NAME[m + 'left'] = n; NAME[m + 'right'] = 'R-' + n; } if (!MAC) NAME.altright = 'AltGr'; for (let i = 0; i < 10; i++) NAME['numpad' + i] = 'Num ' + i;
+  // a key that prints nothing by itself says so with 'Dead': what stands on it, on most keyboards that have one there
+  const DEAD = { BracketRight: '¨', Equal: '´', BracketLeft: '^', Quote: '´', Backquote: '`' };
+  // where a page is without keys to spare, an action whose only key was taken moves to one of these
+  const SPARE = [...'lghbnuyovzc7890', 'f2', 'f3', 'f4', 'f6', 'f7', 'f8', 'f9'];
+  // what the computer itself does with a key, whatever a game says
+  const CAUTION = k => MAC ? { meta: 'Take care: Cmd with Q quits the app and Cmd with W closes the window, and no game can stop that', control: 'Ctrl with an arrow key changes desktop on a Mac, unless you turn that off in its keyboard settings', capslock: 'Caps Lock counts as a short tap, so it cannot be held down' }[k.replace(/(left|right)$/, '')] : { meta: 'It opens the Start menu too, and no game can stop that', control: 'Take care: Ctrl with W closes the tab, and no game can stop that' }[k.replace(/(left|right)$/, '')];
   let bind = usual(), by = new Map(), marks = {}, mouse = false; const down = new Map();
   const index = () => { by = new Map(); for (const a of ACTS) for (const k of bind[a]) if (k) by.set(k, a); mouse = ['q', 'w', 'e', 'r'].some(a => bind[a].some(k => k?.startsWith('mouse'))); };
-  const fits = k => typeof k === 'string' && k.length < 24 && !NEVER.test(k);
+  const fits = k => typeof k === 'string' && /^\S{1,24}$/.test(k);
   try { // a table from an older game, or a broken one, costs nobody a key: what does not fit is left as it comes, and if that leaves an action with none the whole table is
     const o = JSON.parse(localStorage.getItem('ashen-oath-keys')) || {}, used = new Set(), b = usual(); if (o.marks && typeof o.marks === 'object') for (const k in o.marks) if (typeof o.marks[k] === 'string') marks[k] = o.marks[k].slice(0, 3);
     if (o.bind) for (const a of ACTS) if (Array.isArray(o.bind[a])) b[a] = [0, 1].map(i => fits(o.bind[a][i]) ? o.bind[a][i] : null);
+    for (const a of ACTS) if (b[a].includes('shift')) { b[a] = b[a].map(k => k === 'shift' ? 'shiftleft' : k); const i = b[a].indexOf(null); if (i >= 0) b[a][i] = 'shiftright'; } // once the two were one key
     for (const a of ACTS) b[a] = b[a].map(k => k && !used.has(k) && used.add(k) ? k : null); for (const a of ACTS) if (!b[a][0] && b[a][1]) b[a].reverse(); for (const a of ACTS) if (!b[a][0] && !used.has(a)) { b[a][0] = a; used.add(a); } if (ACTS.every(a => b[a][0])) bind = b;
   } catch { /* storage may be off */ }
   index();
   const keep = () => { index(); try { localStorage.setItem('ashen-oath-keys', JSON.stringify({ bind, marks })); } catch { /* fine */ } paint(); };
-  // which key this is. Letters go by what is printed on them, the rest by their place, so that holding Shift changes nothing
+  // which key this is. Letters go by what is printed on them, the rest by their place, so that holding Shift changes nothing.
+  // Option turns a letter into another sign (Q into œ): then what the key said the last time it was struck alone counts
+  const spot = {}, plain = c => /^Key[A-Z]$/.test(c) ? c[3].toLowerCase() : /^Digit\d$/.test(c) ? c[5] : c ? 'at' + c.toLowerCase() : '';
   function id(e) {
-    const k = e.key || '', c = e.code || ''; if (k === ' ' || k === 'Spacebar') return 'space'; if (k.length > 1) return k.toLowerCase();
-    if (/^\p{L}$/u.test(k)) return k.toLowerCase(); const n = c.match(/^(?:Digit|Numpad)(\d)$/); if (n) return n[1]; if (/^\d$/.test(k)) return k; if (k === '+' || k === '=') return '+'; if (k === '-' || k === '_') return '-'; return c ? 'at' + c.toLowerCase() : k;
+    const k = e.key || '', c = e.code || '', n = c.match(/^(?:Digit|Numpad)(\d)$/); if (k === ' ' || k === 'Spacebar' || c === 'Space') return 'space';
+    if (/^(Dead|Process|Unidentified|)$/.test(k)) return spot[c] || plain(c); if (k.length > 1) return k.toLowerCase(); if (n) return n[1];
+    if (!c.startsWith('Numpad')) { if (spot[c] && MODS.some(([f]) => e[f])) return spot[c]; if (e.altKey && c) return plain(c); }
+    if (/^\p{L}$/u.test(k)) return k.toLowerCase(); if (/^\d$/.test(k)) return k; if (k === '+' || k === '=') return '+'; if (k === '-' || k === '_') return '-'; return plain(c) || k;
   }
-  // what it does. On a keyboard of other letters (Greek, Russian) the place of the key is tried as well
-  const act = e => { const k = id(e); return by.get(k) ?? (k.length === 1 && k > '\x7f' && !by.has(k) ? by.get((e.code || '').replace('Key', '').toLowerCase()) : undefined); };
+  // the same, but with the two Shifts, and the figures here and there, told apart: this is what an action is given
+  const own = e => { const c = (e.code || '').toLowerCase().replace(/^os/, 'meta'); return /^(shift|control|alt|meta)(left|right)$|^numpad/.test(c) ? c : id(e); };
+  // what it does. A key of the number pad with nothing of its own does what its twin does. On a keyboard of other letters
+  // (Greek, Russian) the place of the key is tried as well
+  const act = e => { const k = id(e); return by.get(own(e)) ?? by.get(k) ?? (k.length === 1 && k > '\x7f' ? by.get(plain(e.code || '')) : undefined); };
+  // ---- Control, Option and Command. Held without a use in the game they make a shortcut of the browser's, and the game keeps out of it
+  const held = new Set(), live = new Map(), isMod = k => /^(shift|control|alt|meta)(left|right)?$/.test(k); let cmd = 0, doubt = 0, quiet = false;
+  function note(e) { // every key that goes down or up is told here first; twice does no harm
+    const up = e.type === 'keyup', k = own(e), c = e.code || k, now = performance.now(); for (const [f, m] of MODS) if (!e[f]) for (const s of ['left', 'right']) if (m + s !== k) held.delete(m + s);
+    if (isMod(k)) { if (k.startsWith('meta') && !e.repeat) { if (!up) { cmd = now; doubt = 0; quiet = false; } else if (cmd) { doubt = now; } } if (up) held.delete(k); else held.add(k); return; }
+    if (up) { live.delete(c); return; } const l = live.get(c); if (l && e.repeat) l.r = now; else if (!l || !e.repeat) live.set(c, { t: now, r: now }); if (e.code && !MODS.some(([f]) => e[f])) spot[c] = id(e);
+  }
+  const foreign = e => { const gr = !MAC && e.getModifierState?.('AltGraph'); return MODS.some(([f, m]) => { if (m === 'shift' || !e[f]) return false; if (gr && m !== 'meta') return !by.has('altright'); const l = [m + 'left', m + 'right'], h = l.filter(k => held.has(k)); return !(h.length ? h : l).some(k => by.has(k)); }); };
+  // While Command is down a Mac never says that another key was let go. The key struck last repeats as long as it is held: once it has
+  // been heard to do so under Command, its silence tells, and what else was down is let go a little after Command. Without that
+  // proof a key counts as held, or he would stop in the middle of a step
+  function sift(now = performance.now()) {
+    if (!MAC || !cmd) return []; const l = [...live].sort((a, b) => a[1].t - b[1].t), z = l.pop(), out = [], sure = z && z[1].r > cmd + 30 && z[1].r > z[1].t;
+    if (sure && now - z[1].r > 300) { out.push(z[0]); quiet = true; } if (doubt && now - doubt > 700) { if (quiet) for (const q of z ? [...l, z] : l) if (q[1].r < doubt && !out.includes(q[0])) out.push(q[0]); cmd = doubt = 0; } for (const c of out) live.delete(c); return out;
+  }
+  // Caps Lock on a Mac goes down with one press and up with the next, and Print Screen elsewhere only goes up: every word of theirs is a tap
+  const brief = e => e.code === 'CapsLock' && MAC || e.code === 'PrintScreen' && e.type === 'keyup' && !live.has('PrintScreen');
+  navigator.keyboard?.getLayoutMap?.().then(m => m.forEach((v, c) => { spot[c] ??= id({ key: v, code: c }); if (spot[c].startsWith('at')) marks[spot[c]] ??= v.toUpperCase(); })).catch(() => { /* learnt key by key instead */ });
   const label = k => !k ? '' : NAME[k] || marks[k] || (k.startsWith('at') && k.length > 3 ? k.slice(2) : k.length === 1 ? k.toUpperCase() : k[0].toUpperCase() + k.slice(1));
   const name = a => label(bind[a]?.[0] || bind[a]?.[1]) || '?';
   const walk = () => { const l = ['arrowup', 'arrowleft', 'arrowdown', 'arrowright'].map(a => bind[a][0] || bind[a][1]); return l.every(k => k?.startsWith('arrow')) ? 'Arrows' : l.every(k => k?.length === 1) ? l.map(label).join('') : l.map(label).join(' '); };
@@ -9654,9 +9698,8 @@ const Keys = (() => {
   // ---- giving an action another key. If the key was in use the two change places, and nothing is ever left without one
   let ask = null;
   function give(a, i, k) {
-    if (NEVER.test(k)) return 'That key belongs to the computer. Try another'; const old = bind[a][i], from = by.get(k); if (old === k) return '';
-    if (from === a) bind[a][1 - i] = old; else if (from) { if (!old && !bind[from].some(q => q && q !== k)) return `${label(k)} is the only key for ${WORD[from].toLowerCase()}. Give that another one first`; bind[from][bind[from].indexOf(k)] = old || null; }
-    bind[a][i] = k; for (const q of [a, from]) if (q && !bind[q][0]) bind[q].reverse(); keep(); return from && from !== a ? `${WORD[from]} is on ${label(bind[from][0])} now` : '';
+    const old = bind[a][i], from = by.get(k); let far = false; if (from === a) bind[a][1 - i] = old; else if (from) { bind[from][bind[from].indexOf(k)] = old || null; if (!bind[from].some(Boolean)) { bind[from][0] = [from, ...SPARE].find(q => !by.has(q)) || null; far = true; } }
+    bind[a][i] = k; for (const q of [a, from]) if (q && !bind[q][0]) bind[q].reverse(); keep(); return [from && from !== a && (far || old) ? `${WORD[from]} is on ${label(bind[from][0])} now` : '', CAUTION(k)].filter(Boolean).join('. ');
   }
   return {
     GROUPS, WORD, id, act, name, label, walk, paint, give, down,
@@ -9664,11 +9707,17 @@ const Keys = (() => {
     lay(n) { bind = LAYOUT[n](); keep(); }, is: n => { const l = LAYOUT[n](); return ACTS.every(a => l[a].every((k, i) => (k || null) === (bind[a][i] || null))); },
     clear(a, i) { if (!bind[a][1 - i]) return false; bind[a][i] = null; if (!bind[a][0]) bind[a].reverse(); keep(); return true; },
     begin(a, i, end) { ask = { a, i, end }; }, drop() { const q = ask; ask = null; q?.end(null); },
-    // a key has been pressed while one was asked for
+    // a key has been pressed while one was asked for. No key is spared: to leave it there is a button, or the key it already has
     take(e) {
-      const q = ask; if (!q) return; e.preventDefault(); e.stopImmediatePropagation(); if (e.repeat) return; const k = e.type === 'pointerdown' ? 'mouse' + e.button : id(e); if (/^(control|alt|altgraph|meta)$/.test(k)) return; ask = null;
-      if (k === 'escape') return q.end(null); if (k === 'delete' || k === 'backspace' && q.i === 1) return q.end(this.clear(q.a, q.i) ? '' : `${WORD[q.a]} needs a key`); if (k.startsWith('at') && e.key?.length === 1) marks[k] = e.key.toUpperCase(); q.end(give(q.a, q.i, k));
+      const q = ask; if (!q) return; e.preventDefault(); e.stopImmediatePropagation(); if (e.repeat) return; const k = e.type === 'pointerdown' ? 'mouse' + e.button : own(e); if (!k) return;
+      if (k === 'controlleft' && !MAC && !q.gr) { q.gr = setTimeout(() => { if (ask === q) this.settle(q, k, e); }, 40); return; } this.settle(q, k, e); // AltGr on Windows says Control first
     },
+    settle(q, k, e) {
+      ask = null; clearTimeout(q.gr); this.took = performance.now(); const now = bind[q.a]; if (now[q.i] === k) return q.end(q.i && this.clear(q.a, q.i) ? '' : null);
+      if (k.startsWith('at')) { if (e.key?.length === 1) marks[k] = e.key.toUpperCase(); else marks[k] ??= DEAD[e.code] || e.code.slice(0, 3); } q.end(give(q.a, q.i, k));
+    },
+    empty() { const q = ask; ask = null; q?.end(this.clear(q.a, q.i) ? '' : `${WORD[q.a]} needs a key`); },
+    took: -9e3, note, foreign, sift, brief, own, calm() { held.clear(); live.clear(); cmd = doubt = 0; },
   };
 })();
 const kn = a => Keys.name(a);
@@ -9703,8 +9752,9 @@ Object.assign(UI, {
   setBack() { if (mode === 'title') this.title('options'); else this.pause('settings'); },
   usual() { const t = this.setTab; if (t === 'keys') Keys.lay('arrows'); if (t === 'sound') for (const [k] of SOUNDS) Snd.setVol(k, 7); for (const k of SETOPTS[t] || []) { OPT[k] = OPTIONS[k][0]; } keepOpt(); fitUI(); for (const k of SETOPTS[t] || []) APPLY[k]?.(); this.settings(t); },
   rebind(b) {
-    const a = b.dataset.k, i = +b.dataset.i, say = document.getElementById('keysay'); b.classList.add('ask'); b.textContent = '…'; say.textContent = `Press a key for ${Keys.WORD[a].toLowerCase()}, or click here for a mouse button. Esc leaves it, Del empties it.`;
-    Keys.begin(a, i, msg => { if (!menu.querySelector('.binds')) return; sfx(msg === null ? 'no' : 'eq_metal'); const keep = menu.scrollTop, inner = menu.querySelector('.binds').scrollTop; this.settings('keys', 'none'); menu.scrollTop = keep; menu.querySelector('.binds').scrollTop = inner; menu.querySelector(`[data-a=bind][data-k="${CSS.escape(a)}"][data-i="${i}"]`)?.focus({ preventScroll: true }); if (msg) document.getElementById('keysay').textContent = msg + '.'; });
+    const a = b.dataset.k, i = +b.dataset.i, say = document.getElementById('keysay'); b.classList.add('ask'); b.textContent = '…'; say.innerHTML = `<span>Press any key for ${esc(Keys.WORD[a].toLowerCase())}, or click the red box for a mouse button.</span> <button data-ask="drop">Leave it</button>${Keys.bind[a][i] && Keys.bind[a][1 - i] ? ' <button data-ask="empty">Take it off</button>' : ''}`;
+    const w = setTimeout(() => { if (Keys.asking && say.isConnected) say.firstChild.textContent = 'Nothing has arrived. The fn key, and keys like brightness, stay inside the computer and never reach a game in a browser.'; }, 4000);
+    Keys.begin(a, i, msg => { clearTimeout(w); if (!menu.querySelector('.binds')) return; sfx(msg === null ? 'no' : 'eq_metal'); const keep = menu.scrollTop, inner = menu.querySelector('.binds').scrollTop; this.settings('keys', 'none'); menu.scrollTop = keep; menu.querySelector('.binds').scrollTop = inner; menu.querySelector(`[data-a=bind][data-k="${CSS.escape(a)}"][data-i="${i}"]`)?.focus({ preventScroll: true }); if (msg) document.getElementById('keysay').textContent = msg + '.'; });
   },
   async fill(b) { try { const d = document, e = d.documentElement; if (filled()) await (d.exitFullscreen || d.webkitExitFullscreen).call(d); else await (e.requestFullscreen || e.webkitRequestFullscreen).call(e); } catch { this.toast('Full screen', 'This window does not allow it'); } if (b.isConnected) b.querySelector('b').textContent = filled() ? 'On' : 'Off'; },
 });
@@ -9982,7 +10032,7 @@ let wasOn = null; menu.addEventListener('pointerdown', () => { wasOn = document.
 const calmDown = b => { delete b.dataset.sure; b.textContent = b.dataset.a === 'ng' ? 'New journey, stronger foes' : 'Erase'; }; // moving on is a no
 menu.addEventListener('focusout', e => { if (e.target.dataset?.sure) calmDown(e.target); });
 menu.addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b || b.disabled) return; if (TOUCH && e.detail && b.matches('.ware,.it,.node') && wasOn !== b) { b.focus(); return; } const a = b.dataset.a, k = b.dataset.k; Snd.init(); sfx('ui'); menu.querySelectorAll('[data-sure]').forEach(x => x !== b && calmDown(x));
+  const b = e.target.closest('button'); if (!b || b.disabled) return; if (b.dataset.ask) { if (Keys.asking) Keys[b.dataset.ask](); return; } if (TOUCH && e.detail && b.matches('.ware,.it,.node') && wasOn !== b) { b.focus(); return; } const a = b.dataset.a, k = b.dataset.k; Snd.init(); sfx('ui'); menu.querySelectorAll('[data-sure]').forEach(x => x !== b && calmDown(x));
   if (a === 'play') { journey = +k; startGame(loadSave() || freshSave()); } if (a === 'begin') { journey = +k; UI.embark(); }
   if (a === 'fresh') { const n = UI.free(); if (n) { journey = n; UI.embark(); } else UI.saves(); }
   if (a === 'saves') UI.saves(); if (a === 'home') UI.title(k || 'saves'); if (a === 'options' || a === 'settings') UI.settings(UI.setTab); if (a === 'settab') UI.settings(k); if (a === 'setback') UI.setBack(); if (a === 'usual') UI.usual(); if (a === 'lay') { Keys.lay(k); UI.settings('keys', 'none'); menu.querySelector(`[data-a=lay][data-k=${k}]`).focus(); } if (a === 'bind' && !Keys.asking && performance.now() - (UI.bound || -999) > 350) UI.rebind(b); if (a === 'fill') UI.fill(b);
@@ -10018,19 +10068,20 @@ function mapKey(k, e) {
   if (on) { if (UI.chart.key(k, e)) { e.preventDefault(); return true; } return false; } if (k === 'arrowleft' && c?.classList.contains('lord')) { e.preventDefault(); $('big').focus(); return true; } return false;
 }
 addEventListener('keydown', e => {
-  if (Keys.asking) { Snd.init(); Keys.take(e); return; }
-  if (e.ctrlKey || e.metaKey || e.altKey) return; const raw = Keys.id(e), act = raw === 'escape' ? raw : Keys.act(e); Snd.init();
+  Keys.note(e); if (Keys.asking) { Snd.init(); Keys.take(e); return; }
+  if (Keys.foreign(e)) return; const raw = Keys.id(e), act = Keys.act(e) ?? (raw === 'escape' ? raw : undefined), code = e.code || raw; Snd.init();
+  if (Keys.brief(e)) setTimeout(() => letGo(code), 90); else if (raw === 'fn' && !e.repeat && Keys.down.has(code)) { letGo(code); return; } // where fn is heard at all, letting go sounds like another press
   if (mode === 'dead') { if (!e.repeat && clock - UI.fellAt > 1) UI.rise(); e.preventDefault(); return; }
   if (mode === 'title' || mode === 'menu' || mode === 'win') { // in a menu the arrows, Enter, Tab and Escape are always themselves; what he walks with walks here too
-    const k = act?.startsWith('arrow') && !['enter', 'space', 'tab'].includes(raw) ? act : raw; if (e.repeat && (k === 'enter' || k === 'space')) { e.preventDefault(); return; } // a held key presses once: it must not buy twice or erase a save
+    const itself = ['enter', 'space', 'tab', 'escape'].includes(raw), go = raw === 'escape' ? raw : itself ? '' : act || '', k = go.startsWith('arrow') ? go : raw; if (act && !itself && /^(f\d+|alt|browser.*|contextmenu)$/.test(raw)) e.preventDefault(); if (e.repeat && (k === 'enter' || k === 'space')) { e.preventDefault(); return; } // a held key presses once: it must not buy twice or erase a save
     if (UI.chart && mapKey(k, e)) return;
     if (k.startsWith('arrow')) { e.preventDefault(); step(k); }
-    else if (['a', 's', 'd'].includes(act) && document.activeElement?.classList.contains('node')) { const n = document.activeElement.dataset.k, sp = SPELLOF[n]; if (sp && rank(n) && !e.repeat) { slotSpell(sp, 'asd'.indexOf(act)); sfx('learn'); save(); UI.info(); } }
+    else if (['a', 's', 'd'].includes(go) && document.activeElement?.classList.contains('node')) { const n = document.activeElement.dataset.k, sp = SPELLOF[n]; if (sp && rank(n) && !e.repeat) { slotSpell(sp, 'asd'.indexOf(go)); sfx('learn'); save(); UI.info(); } }
     else if (e.repeat) return; else if (menu.querySelector('.settings') && k === 'escape') UI.setBack(); else if (mode === 'title') { if (k === 'escape') { const q = menu.querySelector('[data-sure]'); if (q) calmDown(q); else if (menu.querySelector('.saves')) UI.title('saves'); } }
-    else if (['escape', 'p', 'm', 'k', 'i'].includes(act) && !['enter', 'space', 'tab'].includes(raw)) { const here = menu.querySelector('section'), is = c => here?.classList.contains(c), deep = is('gear') || is('tree') || is('wide'); // the key you opened it with closes it, another opens that one, Escape goes one step back
-      if (act === 'escape' && UI.at != null && deep) UI.shrine(UI.at); else if (act === 'i' && !is('gear') && !is('shop') && mode === 'menu') UI.gear(S.eq.w); else if (act === 'k' && !is('tree') && !is('shop') && mode === 'menu') UI.tree('b1'); else if (act === 'm' && !is('wide') && !is('shop') && mode === 'menu') UI.map(UI.at != null); else UI.close(); } return;
+    else if (['escape', 'p', 'm', 'k', 'i'].includes(go)) { const here = menu.querySelector('section'), is = c => here?.classList.contains(c), deep = is('gear') || is('tree') || is('wide'); // the key you opened it with closes it, another opens that one, Escape goes one step back
+      if (go === 'escape' && UI.at != null && deep) UI.shrine(UI.at); else if (go === 'i' && !is('gear') && !is('shop') && mode === 'menu') UI.gear(S.eq.w); else if (go === 'k' && !is('tree') && !is('shop') && mode === 'menu') UI.tree('b1'); else if (go === 'm' && !is('wide') && !is('shop') && mode === 'menu') UI.map(UI.at != null); else UI.close(); } return;
   }
-  if (!act) return; e.preventDefault(); Keys.down.set(e.code || raw, act); const fresh = !keys.has(act); keys.add(act); if (fresh && !e.repeat) press(act);
+  if (!act) return; e.preventDefault(); Keys.down.set(code, act); const fresh = !keys.has(act); keys.add(act); if (fresh && !e.repeat) press(act);
 });
 // an action begins, whichever key or button it came from
 function press(k) {
@@ -10041,15 +10092,18 @@ function press(k) {
 let point = null; addEventListener('pointermove', e => { if (e.pointerType === 'mouse') point = [e.clientX, e.clientY]; }, true);
 UI.aim = () => { if (!Keys.mouse || !point || TOUCH) return null; const [x, y] = V3.on ? V3.under(...point) : (r => [(point[0] - r.left) / r.width * VW + ox, (point[1] - r.top) / r.height * VH + oy])(cv.getBoundingClientRect()); return Math.hypot(x - P.x, y - P.y) < 3 ? null : Math.atan2(y - P.y, x - P.x); };
 addEventListener('pointerdown', e => {
-  if (Keys.asking && e.pointerType === 'mouse') { if (e.button || e.target.closest('.ask')) { UI.bound = performance.now(); Keys.take(e); } else Keys.drop(); return; }
+  if (Keys.asking && e.pointerType === 'mouse') { const q = e.target.closest?.('[data-ask]'); if (q && !e.button) { UI.bound = performance.now(); e.preventDefault(); Keys[q.dataset.ask](); } else if (e.button || e.target.closest('.ask')) { UI.bound = performance.now(); Keys.take(e); } else Keys.drop(); return; }
   if (e.pointerType !== 'mouse' || mode !== 'play' || e.target !== cv && e.target.closest('button, #mini')) return; const a = Keys.of('mouse' + e.button); if (!a) return; e.preventDefault(); point = [e.clientX, e.clientY]; Keys.down.set('mouse' + e.button, a); const fresh = !keys.has(a); keys.add(a); if (fresh) press(a);
 }, true);
-const letGo = (c, a) => { a ??= Keys.down.get(c); Keys.down.delete(c); if (a && ![...Keys.down.values()].includes(a)) keys.delete(a); };
+const letGo = (c, a) => { a = Keys.down.get(c) ?? a; Keys.down.delete(c); if (a && ![...Keys.down.values()].includes(a)) keys.delete(a); };
 addEventListener('pointerup', e => { if (e.pointerType === 'mouse') letGo('mouse' + e.button); }, true);
-addEventListener('contextmenu', e => { if (Keys.asking || Keys.of('mouse2') && mode === 'play') e.preventDefault(); });
+addEventListener('contextmenu', e => { if (Keys.asking || performance.now() - Keys.took < 900 || (Keys.of('mouse2') || Keys.of('contextmenu')) && mode === 'play') e.preventDefault(); });
 addEventListener('pointerdown', () => { Snd.init(); if (mode === 'dead' && clock - UI.fellAt > 1) UI.rise(); }, true);
-addEventListener('keyup', e => { const k = Keys.id(e), a = Keys.act(e); letGo(e.code || k, a); UI.chart?.held.delete(k); UI.chart?.held.delete(a); });
-addEventListener('blur', () => { keys.clear(); Keys.down.clear(); Keys.drop(); UI.chart?.held.clear(); UI.stick = null; if (!OPT.away) Snd.away(true); if (mode === 'play' && OPT.leave && !window.__test) UI.pause(); });
+addEventListener('keyup', e => {
+  if (Keys.brief(e)) { dispatchEvent(new KeyboardEvent('keydown', { key: e.key, code: e.code, cancelable: true })); Keys.note(e); setTimeout(() => letGo(e.code), 90); return; }
+  Keys.note(e); const k = Keys.id(e), a = Keys.act(e); if (a && mode === 'play') e.preventDefault(); letGo(e.code || k, a); UI.chart?.held.delete(k); UI.chart?.held.delete(a);
+});
+addEventListener('blur', () => { keys.clear(); Keys.down.clear(); Keys.calm(); Keys.drop(); UI.chart?.held.clear(); UI.stick = null; if (!OPT.away) Snd.away(true); if (mode === 'play' && OPT.leave && !window.__test) UI.pause(); });
 addEventListener('focus', () => Snd.away(false));
 document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && mode === 'play' && !window.__test) { keys.clear(); UI.pause(); } }); // a phone hides the page without a blur
@@ -10080,12 +10134,27 @@ function stumble(k, e) {
   const n = trip[k] += 2; decals = []; fx = []; parts = []; nums = []; if (n > 8) { corpses = []; shots = []; hazards = []; }
   if (n < 120 || !P || mode === 'title') return; trip[k] = 0; if (k === 'p' && V3.on) V3.set(false), resize(); else if (k === 'w' && mode === 'play' && !P.dead) respawn();
 }
+// ---- even steps. The world moves sixty times a second, whatever the screen does. A screen of 60 or 120 pictures a second is
+// locked on to, so that every picture is worth the same; between two steps, and on any other screen, things are drawn part of the way
+const BEAT60 = { l: [], beat: 0, like: 0, n: 0, off: 0 };
+function mark60() { const l = BEAT60.l; l.length = 0; if (!P) return; const put = o => l.push(o, o.x, o.y); put(P); put(cam); for (const f of foes) if (!f.dead && Math.abs(f.x - P.x) < 420 && Math.abs(f.y - P.y) < 420) { put(f); if (f.segs) f.segs.forEach(put); } shots.forEach(put); company.forEach(put); }
+function evenly(dt) { // seconds since the last picture, set right
+  const q = dt / DT, b = [1, .5, .25].find(b => Math.abs(q - b) < b * .1) || 0; if (b === BEAT60.like) BEAT60.n++; else { BEAT60.like = b; BEAT60.n = 0; }
+  if (BEAT60.n > 20 && b !== BEAT60.beat) { BEAT60.beat = b; BEAT60.off = 0; if (b) acc = Math.round(acc / (b * DT)) * b * DT % DT; } const s = BEAT60.beat * DT; if (!s) return dt; const n = Math.round(dt / s), fits = n && Math.abs(dt - n * s) < s * .15;
+  BEAT60.off = BEAT60.off * .93 + !fits; if (BEAT60.off > 2.5) { BEAT60.beat = BEAT60.off = 0; BEAT60.n = 0; } return fits ? n * s : dt; // a screen that no longer keeps time is let go
+}
+function paintAt(k) { // k: 0 where things stood a step ago, 1 where they are
+  if (k > .99 || !BEAT60.l.length || BEAT60.l[0] !== P) return paint(); const l = BEAT60.l, back = [], to = (o, x, y) => { back.push(o, o.x, o.y); o.x = x; o.y = y; }; let mx = 0, my = 0;
+  for (let i = 0; i < l.length; i += 3) { const o = l[i], dx = (l[i + 1] - o.x) * (1 - k), dy = (l[i + 2] - o.y) * (1 - k); if (Math.abs(dx) + Math.abs(dy) > 14 || !dx && !dy) continue; if (!i) { mx = dx; my = dy; } to(o, o.x + dx, o.y + dy); }
+  if (mx || my) { for (const e of fx) if (e.follow) to(e, e.x + mx, e.y + my); if (P.cape) for (const e of P.cape) to(e, e.x + mx, e.y + my); } try { paint(); } finally { for (let i = 0; i < back.length; i += 3) { back[i].x = back[i + 1]; back[i].y = back[i + 2]; } }
+}
 let fpsN = 0, fpsT = 0;
 function loop(t) {
   if (!window.__test) requestAnimationFrame(loop); if (OPT.fps && (fpsN++, t - fpsT > 500)) { $('fps').textContent = `${Math.round(fpsN * 1000 / (t - fpsT))} fps`; fpsN = 0; fpsT = t; }
-  const dt = Math.min(.1, (t - last) / 1000 || 0); acc += dt; last = t; let n = 0; while (acc >= DT && n++ < 6) { acc -= DT; try { update(); if (P && mode !== 'title') UI.hud(); if (trip.w) trip.w--; } catch (e) { stumble('w', e); } }
+  for (const c of Keys.sift()) { letGo(c); UI.chart?.held.clear(); }
+  const dt = Math.min(.1, evenly((t - last) / 1000 || 0)); acc += dt; last = t; let n = 0; while (acc >= DT - 1e-6 && n++ < 6) { acc = Math.max(0, acc - DT); if (acc < DT) mark60(); try { update(); if (P && mode !== 'title') UI.hud(); if (trip.w) trip.w--; } catch (e) { stumble('w', e); } }
   if (mode === 'menu' && frame++ % 4 === 0) doll();
-  if (UI.chart) UI.chart.tick(dt || DT); else paint(); // the map covers everything
+  if (UI.chart) UI.chart.tick(dt || DT); else paintAt(BEAT60.beat === 1 ? 1 : Math.min(1, acc / DT + BEAT60.beat)); // the map covers everything
   if (P && mode === 'play' && frame++ % 4 === 0) UI.mini();
   if ((saveT += 1) > 600 && mode === 'play') { saveT = 0; save(); }
 }
